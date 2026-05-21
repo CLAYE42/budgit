@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Budgit</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="budgit.css">
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <div class="logo">Budg<span>it</span></div>
+    <div class="month-badge" id="currentMonth"></div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchView('me')">Erlend</button>
+    <button class="tab" onclick="switchView('partner')">Molly</button>
+    <button class="tab" onclick="switchView('joint')">Joint</button>
+    <button class="tab" onclick="switchView('combined')">Combined</button>
+  </div>
+
+  <!-- ME VIEW -->
+  <div class="view active" id="view-me">
+    <div class="profile-header">
+      <div class="profile-name" id="me-name-display">
+        Erlend
+        <span class="take-home" id="me-takehome-display">£0.00 / month</span>
+      </div>
+      <button class="edit-btn" onclick="openEditProfile('me')">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M8.5 1.5L10.5 3.5L4 10H2V8L8.5 1.5Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+        Edit profile
+      </button>
+    </div>
+
+    <div class="stats-grid" id="me-stats"></div>
+
+    <div class="two-col">
+      <div class="section-card">
+        <div class="section-header">
+          <div class="section-title">Expenses</div>
+          <button class="section-action" onclick="openAddExpense('me')">+ Add</button>
+        </div>
+        <div class="expense-list" id="me-expenses"></div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-header">
+          <div class="section-title">Breakdown</div>
+        </div>
+        <div class="donut-wrap">
+          <div class="donut-canvas-wrap">
+            <div class="donut-tooltip" id="me-donut-tip"></div>
+            <canvas class="donut-chart" id="me-donut"></canvas>
+          </div>
+          <div class="donut-legend" id="me-legend"></div>
+        </div>
+        <div class="remainder-bar">
+          <div class="remainder-spent" id="me-remainder-spent" style="width:0%"></div>
+          <div class="remainder-fill" id="me-remainder-fill"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:6px;">
+          <span style="font-size:11px;color:var(--text3)">spent</span>
+          <span style="font-size:11px;color:var(--text3)">remaining</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="full-col">
+      <div class="section-card">
+        <div class="section-header">
+          <div class="section-title">Savings pots</div>
+          <button class="section-action" onclick="openAddSavings('me')">+ Add pot</button>
+        </div>
+        <div id="me-savings"></div>
+        <div id="me-chart-wrap" style="display:none">
+          <div class="slider-row">
+            <span class="slider-label">Projection period</span>
+            <input type="range" class="proj-slider" id="me-slider" min="1" max="15" value="3" oninput="onSlider('me', this.value)">
+            <span class="slider-val" id="me-slider-val">3 years</span>
+          </div>
+          <div class="chart-wrap">
+            <div class="chart-tooltip" id="me-chart-tip"></div>
+            <canvas id="me-chart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PARTNER VIEW -->
+  <div class="view" id="view-partner">
+    <div class="profile-header">
+      <div class="profile-name" id="partner-name-display">
+        Molly
+        <span class="take-home" id="partner-takehome-display">£0.00 / month</span>
+      </div>
+      <button class="edit-btn" onclick="openEditProfile('partner')">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M8.5 1.5L10.5 3.5L4 10H2V8L8.5 1.5Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+        Edit profile
+      </button>
+    </div>
+
+    <div class="stats-grid" id="partner-stats"></div>
+
+    <div class="two-col">
+      <div class="section-card">
+        <div class="section-header">
+          <div class="section-title">Expenses</div>
+          <button class="section-action" onclick="openAddExpense('partner')">+ Add</button>
+        </div>
+        <div class="expense-list" id="partner-expenses"></div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-header">
+          <div class="section-title">Breakdown</div>
+        </div>
+        <div class="donut-wrap">
+          <div class="donut-canvas-wrap">
+            <div class="donut-tooltip" id="partner-donut-tip"></div>
+            <canvas class="donut-chart" id="partner-donut"></canvas>
+          </div>
+          <div class="donut-legend" id="partner-legend"></div>
+        </div>
+        <div class="remainder-bar">
+          <div class="remainder-spent" id="partner-remainder-spent" style="width:0%"></div>
+          <div class="remainder-fill" id="partner-remainder-fill"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:6px;">
+          <span style="font-size:11px;color:var(--text3)">spent</span>
+          <span style="font-size:11px;color:var(--text3)">remaining</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="full-col">
+      <div class="section-card">
+        <div class="section-header">
+          <div class="section-title">Savings pots</div>
+          <button class="section-action" onclick="openAddSavings('partner')">+ Add pot</button>
+        </div>
+        <div id="partner-savings"></div>
+        <div id="partner-chart-wrap" style="display:none">
+          <div class="slider-row">
+            <span class="slider-label">Projection period</span>
+            <input type="range" class="proj-slider" id="partner-slider" min="1" max="15" value="3" oninput="onSlider('partner', this.value)">
+            <span class="slider-val" id="partner-slider-val">3 years</span>
+          </div>
+          <div class="chart-wrap">
+            <div class="chart-tooltip" id="partner-chart-tip"></div>
+            <canvas id="partner-chart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- JOINT VIEW -->
+  <div class="view" id="view-joint">
+    <div class="profile-header">
+      <div class="profile-name" id="joint-name-display">
+        Joint Account
+        <span class="take-home" id="joint-takehome-display">£0.00 / month</span>
+      </div>
+      <button class="edit-btn" onclick="openEditProfile('joint')">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M8.5 1.5L10.5 3.5L4 10H2V8L8.5 1.5Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+        Edit account
+      </button>
+    </div>
+
+    <div class="stats-grid" id="joint-stats"></div>
+
+    <div class="two-col">
+      <div class="section-card">
+        <div class="section-header">
+          <div class="section-title">Expenses</div>
+          <button class="section-action" onclick="openAddExpense('joint')">+ Add</button>
+        </div>
+        <div class="expense-list" id="joint-expenses"></div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-header">
+          <div class="section-title">Breakdown</div>
+        </div>
+        <div class="donut-wrap">
+          <div class="donut-canvas-wrap">
+            <div class="donut-tooltip" id="joint-donut-tip"></div>
+            <canvas class="donut-chart" id="joint-donut"></canvas>
+          </div>
+          <div class="donut-legend" id="joint-legend"></div>
+        </div>
+        <div class="remainder-bar">
+          <div class="remainder-spent" id="joint-remainder-spent" style="width:0%"></div>
+          <div class="remainder-fill" id="joint-remainder-fill"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:6px;">
+          <span style="font-size:11px;color:var(--text3)">spent</span>
+          <span style="font-size:11px;color:var(--text3)">remaining</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="full-col">
+      <div class="section-card">
+        <div class="section-header">
+          <div class="section-title">Savings pots</div>
+          <button class="section-action" onclick="openAddSavings('joint')">+ Add pot</button>
+        </div>
+        <div id="joint-savings"></div>
+        <div id="joint-chart-wrap" style="display:none">
+          <div class="slider-row">
+            <span class="slider-label">Projection period</span>
+            <input type="range" class="proj-slider" id="joint-slider" min="1" max="15" value="3" oninput="onSlider('joint', this.value)">
+            <span class="slider-val" id="joint-slider-val">3 years</span>
+          </div>
+          <div class="chart-wrap">
+            <div class="chart-tooltip" id="joint-chart-tip"></div>
+            <canvas id="joint-chart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMBINED VIEW -->
+  <div class="view" id="view-combined">
+    <div class="profile-header">
+      <div class="profile-name">
+        Combined
+        <span class="take-home" id="combined-takehome-display">£0.00 / month</span>
+      </div>
+    </div>
+
+    <div class="stats-grid" id="combined-stats"></div>
+
+    <div class="combined-profile-strip" id="combined-strips"></div>
+
+    <div class="full-col">
+      <div class="section-card">
+        <div class="section-header">
+          <div class="section-title">All savings pots</div>
+        </div>
+        <div id="combined-savings"></div>
+        <div id="combined-chart-wrap" style="display:none">
+          <div class="slider-row">
+            <span class="slider-label">Projection period</span>
+            <input type="range" class="proj-slider" id="combined-slider" min="1" max="15" value="3" oninput="onSlider('combined', this.value)">
+            <span class="slider-val" id="combined-slider-val">3 years</span>
+          </div>
+          <div class="chart-wrap">
+            <div class="chart-tooltip" id="combined-chart-tip"></div>
+            <canvas id="combined-chart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="handleOverlayClick(event)">
+  <div class="modal">
+    <div class="modal-title" id="modal-title">Edit</div>
+    <div id="modal-body"></div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" id="modal-confirm" onclick="confirmModal()">Save</button>
+    </div>
+  </div>
+</div>
+<script src="budgit.js"></script>
+</body>
+</html>
